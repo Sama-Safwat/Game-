@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Candy Crush: Biomechanics Edition</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#fff4ce,#f9d9e8 55%,#d9e7ff);font-family:system-ui,Arial,sans-serif;color:#38204e;min-height:100vh}
+.app{max-width:980px;margin:auto;padding:14px}.top{background:linear-gradient(120deg,#7136a7,#d64f9a);color:white;border-radius:24px;padding:18px 22px;box-shadow:0 8px 0 #54277f;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:clamp(25px,5vw,39px);font-weight:1000;letter-spacing:-1px;text-shadow:0 3px 0 #56247a}.sub{font-size:13px;opacity:.94}.badge{background:#ffe477;color:#61336e;border-radius:30px;padding:8px 13px;font-weight:900;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:14px;margin-top:15px}.panel{background:#fff;border:3px solid #f1c8e4;border-radius:21px;padding:14px;box-shadow:0 6px 0 #e9b5d5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#fff2fa;border-radius:13px;padding:9px;text-align:center}.stat small{display:block;font-size:10px;font-weight:900;color:#946a99}.stat b{font-size:20px;color:#6f36a1}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:linear-gradient(135deg,#9b5ec6,#633d9b);padding:8px;border-radius:17px;margin-top:12px;box-shadow:inset 0 3px 9px #3c1f66}
+.candy{aspect-ratio:1;border:0;border-radius:13px;background:linear-gradient(145deg,#ffffffb8,#ffffff35);box-shadow:inset 0 -4px 0 #0002,0 2px 3px #31134a66;font-size:clamp(22px,5.4vw,39px);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s,filter .12s;position:relative;user-select:none}
+.candy:active{transform:scale(.9)}.candy.selected{outline:4px solid #fff36b;transform:scale(1.06);z-index:1;filter:brightness(1.12)}.candy.hint{animation:pulse .7s infinite alternate}
+.candy.empty{visibility:hidden}.candy:disabled{cursor:default}
+@keyframes pulse{to{transform:scale(1.08);filter:brightness(1.3)}}
+.side h2{margin:0 0 10px;color:#793a9c;font-size:19px}.team{border-radius:14px;padding:10px;margin:8px 0;background:#fff0f7;border:2px solid transparent}.team.active{border:3px solid #ff9f00;background:linear-gradient(110deg,#fff0b8,#fff8df);box-shadow:0 0 0 4px #ffd76a,0 5px 12px #d58a2b55;transform:scale(1.025)}.team.waiting{opacity:.58;filter:grayscale(.25)}.teamStatus{display:inline-block;margin-top:6px;padding:4px 9px;border-radius:20px;font-size:11px;font-weight:1000;letter-spacing:.3px;background:#e8e0ec;color:#76647e}.team.active .teamStatus{background:#ff9f00;color:#38204e}.turnBanner{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:13px 12px;border:3px solid #ffae22;border-radius:16px;background:linear-gradient(110deg,#fff0a8,#ffe1f0);color:#54276f;text-align:center;box-shadow:0 4px 0 #e9b65c}.turnBanner b{font-size:clamp(17px,3vw,22px)}.turnBanner small{font-size:12px;font-weight:800}.team b{font-size:14px}.team strong{float:right;color:#7839a4;font-size:20px}
+.goal{background:#fff8dc;border-radius:14px;padding:11px;margin:10px 0}.goal b{display:block}.bar{height:12px;background:#eee0f1;border-radius:20px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9b45,#ef4d9b);transition:width .3s}
+button.action{border:0;border-radius:13px;padding:11px 15px;font-weight:900;background:#793ca4;color:white;cursor:pointer}.action.alt{background:#ffe477;color:#58345f}.action:disabled{opacity:.4;cursor:not-allowed}
+.message{min-height:46px;padding:10px 12px;background:#f8efff;border-radius:12px;margin-top:10px;font-size:13px;line-height:1.4;font-weight:700}
+.levels{display:flex;gap:6px;margin:10px 0}.level{flex:1;text-align:center;background:#eee5f5;color:#876e92;border-radius:10px;padding:8px 3px;font-size:11px;font-weight:900}.level.active{background:#ffe47a;color:#613b72;box-shadow:0 2px 0 #d8b744}.level.done{background:#d9f5df;color:#27663b}
+.instructions{font-size:13px;line-height:1.55;color:#705c7c}.instructions b{color:#6f36a1}
+.overlay{position:fixed;inset:0;background:#261337bb;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal{background:white;border:4px solid #f4b9dc;border-radius:25px;max-width:460px;width:100%;padding:22px;text-align:center;box-shadow:0 10px 0 #9b4e91}.modal .emoji{font-size:52px}.modal h2{margin:5px;color:#793ca4}.modal p{line-height:1.5;color:#6f5c7b}.answers{display:grid;gap:8px}.answers button{border:2px solid #e8d5f0;background:#f8f0ff;color:#4c3560;padding:11px;border-radius:12px;font-weight:800;cursor:pointer}.answers button:hover{background:#ffe8f5}
+.hidden{display:none!important}.footer{text-align:center;color:#8b6c91;font-size:11px;margin:12px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.side{order:2}.board{gap:4px;padding:6px}.candy{border-radius:9px}.app{padding:8px}}
+</style></head>
+<body><main class="app">
+<header class="top"><div><div class="logo">🍭 CANDY CRUSH!</div><div class="sub">BIOMECHANICS EDITION · Match, blast & beat the levels!</div></div><div class="badge">⭐ 3 LEVELS · 2 TEAMS</div></header>
+<div class="layout">
+<section class="panel">
+ <div class="stats"><div class="stat"><small>MOVES LEFT</small><b id="moves">18</b></div><div class="stat"><small>LEVEL SCORE</small><b id="score">0</b></div><div class="stat"><small>BEST COMBO</small><b id="combo">x1</b></div></div>
+ <div class="levels"><div class="level active" id="lv1">1 · COP</div><div class="level" id="lv2">2 · PRESSURE</div><div class="level" id="lv3">3 · GAIT LAB</div></div>
+ <div class="goal"><b id="goalTitle">🎯 Goal: Collect 12 🍓 strawberries</b><div class="bar"><span id="goalBar"></span></div><small id="goalCount">0 / 12 collected</small></div>
+ <div class="board" id="board" aria-label="Candy game board"></div>
+ <div class="message" id="message">Tap a candy, then tap a neighbor to swap. Match 3 or more of the same candy!</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="action alt" id="hintBtn">💡 Hint</button><button class="action" id="newBtn">↻ New board</button></div>
+</section>
+<aside class="panel side">
+ <h2>🏆 Team Battle</h2>
+ <div class="team active" id="team0"><b>🍒 Team Cherry</b><strong id="pts0">0</strong><small> points</small><br><span class="teamStatus" id="status0">🎮 PLAYING NOW</span></div>
+ <div class="team waiting" id="team1"><b>🍋 Team Lemon</b><strong id="pts1">0</strong><small> points</small><br><span class="teamStatus" id="status1">⏳ WAITING</span></div>
+ <div class="goal"><b id="turn">🍒 Team Cherry's turn</b><small>After a valid match, the turn passes to the other team.</small></div>
+ <h2>🍬 How to play</h2>
+ <div class="instructions">
+  1. Tap one candy.<br>2. Tap a candy beside it (up, down, left or right).<br>3. Match 3+ identical candies to crush them and score!<br>4. Match 4 to make a SUPER candy blast.<br>5. Reach the goal before moves run out to unlock the next level.
+ </div>
+ <div class="goal"><b>🌟 Level rewards</b><small>Clear a level, answer its quick bonus question and earn 500 extra points for your team!</small></div>
+ <button class="action" id="resetBtn" style="width:100%;margin-top:8px">Start over</button>
+</aside></div>
+<div class="footer">Made for classroom play · Questions are based on Biomechanics II, printed pages 53–57 (PDF pages 55–59).</div>
+</main>
+<div class="overlay" id="modal"><div class="modal"><div class="emoji">🍬✨</div><h2>Ready, candy crushers?</h2><p>Two teams. Three levels. Match candies, make combos and collect the target candy to unlock the next level!</p><button class="action" id="playBtn">LET'S PLAY!</button></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),N=7,types=["🍓","🍋","🍇","🍊","🫐"],goals=[12,15,18],goalCandy=["🍓","🍋","🍇"];
+const questions=[
+{q:"At heel contact, where is the COP located?",a:["Just medial to heel midpoint","Just lateral to heel midpoint","Under the toes"],c:1,why:"At heel contact, COP is just lateral to the midpoint of the heel."},
+{q:"Which area has higher pressure in cavus feet?",a:["Heel and lateral forefoot","Midfoot and hallux","Medial arch only"],c:0,why:"Cavus feet show higher pressure in the heel and lateral forefoot."},
+{q:"What does EMG record during gait?",a:["Ground pressure","Muscle activity","Bone movement"],c:1,why:"Dynamic EMG records muscle activity during gait."}
+];
+let board=[],selected=null,moves=18,level=0,score=0,collected=0,team=0,teamPoints=[0,0],busy=false,combo=1,levelDone=false;
+function rand(){return Math.floor(Math.random()*types.length)}
+function makeBoard(){board=Array.from({length:N},()=>Array.from({length:N},rand));for(let r=0;r<N;r++)for(let c=0;c<N;c++){while((c>=2&&board[r][c]===board[r][c-1]&&board[r][c]===board[r][c-2])||(r>=2&&board[r][c]===board[r-1][c]&&board[r][c]===board[r-2][c]))board[r][c]=rand();}}
+function render(){const root=$("board");root.innerHTML="";for(let r=0;r<N;r++)for(let c=0;c<N;c++){const b=document.createElement("button");b.className="candy"+(selected&&selected.r===r&&selected.c===c?" selected":"");b.textContent=types[board[r][c]];b.setAttribute("aria-label",`row ${r+1} column ${c+1}`);b.onclick=()=>tap(r,c);root.appendChild(b);}
+$("moves").textContent=moves;$("score").textContent=score;$("combo").textContent="x"+combo;$("goalTitle").textContent=`🎯 Goal: Collect ${goals[level]} ${goalCandy[level]} ${level===0?"strawberries":level===1?"lemons":"grapes"}`;$("goalCount").textContent=`${collected} / ${goals[level]} collected`;$("goalBar").style.width=Math.min(100,collected/goals[level]*100)+"%";
+const names=["🍒 Team Cherry","🍋 Team Lemon"],current=team,waiting=1-team;
+$("turn").textContent=names[current]+"'s turn";
+$("turnBanner").innerHTML=`<span style="font-size:30px">🎮</span><div><b>${names[current]} — PLAYING NOW!</b><br><small>⏳ ${names[waiting]} is waiting for its turn</small></div>`;
+$("team0").classList.toggle("active",team===0);$("team1").classList.toggle("active",team===1);
+$("team0").classList.toggle("waiting",team!==0);$("team1").classList.toggle("waiting",team!==1);
+$("status0").textContent=team===0?"🎮 PLAYING NOW":"⏳ WAITING";
+$("status1").textContent=team===1?"🎮 PLAYING NOW":"⏳ WAITING";
+$("pts0").textContent=teamPoints[0];$("pts1").textContent=teamPoints[1];
+for(let i=0;i<3;i++){$("lv"+(i+1)).className="level"+(i<level?" done":i===level?" active":"");}}
+function tap(r,c){if(busy||levelDone)return;if(!selected){selected={r,c};render();return;}if(selected.r===r&&selected.c===c){selected=null;render();return;}const d=Math.abs(selected.r-r)+Math.abs(selected.c-c);if(d!==1){selected={r,c};render();return;}const a=selected;selected=null;swap(a.r,a.c,r,c);if(!hasMatch()){swap(a.r,a.c,r,c);$("message").textContent="Oops! That swap doesn't make a match. Try another candy.";render();return;}moves--;combo=1;team=1-team;render();resolveMatches();}
+function swap(r1,c1,r2,c2){[board[r1][c1],board[r2][c2]]=[board[r2][c2],board[r1][c1]];}
+function findMatches(){let set=new Set();for(let r=0;r<N;r++){let c=0;while(c<N){let e=c+1;while(e<N&&board[r][e]===board[r][c])e++;if(e-c>=3)for(let k=c;k<e;k++)set.add(r+","+k);c=e;}}
+for(let c=0;c<N;c++){let r=0;while(r<N){let e=r+1;while(e<N&&board[e][c]===board[r][c])e++;if(e-r>=3)for(let k=r;k<e;k++)set.add(k+","+c);r=e;}}return [...set].map(x=>x.split(",").map(Number));}
+function hasMatch(){return findMatches().length>0;}
+function resolveMatches(){let m=findMatches();if(!m.length){checkState();return;}busy=true;combo=Math.min(combo+1,5);let gained=0;for(const [r,c] of m){if(types[board[r][c]]===goalCandy[level]){collected++;gained+=100;}else gained+=50;board[r][c]=-1;}
+score+=gained*combo;teamPoints[1-team]+=gained*combo;$("message").textContent=`💥 SWEET! ${m.length} candies crushed · +${gained*combo} points · Combo x${combo}!`;render();setTimeout(()=>{for(let c=0;c<N;c++){let vals=[];for(let r=N-1;r>=0;r--)if(board[r][c]!==-1)vals.push(board[r][c]);while(vals.length<N)vals.push(rand());for(let r=N-1;r>=0;r--)board[r][c]=vals[N-1-r];}render();setTimeout(resolveMatches,180);},220);}
+function checkState(){busy=false;render();if(collected>=goals[level]){levelDone=true;showQuiz();return;}if(moves<=0){$("message").textContent="No moves left! Tap New board to try this level again.";return;}$("message").textContent="Nice! Your move is over. "+(team===0?"Team Cherry":"Team Lemon")+" plays next.";}
+function showQuiz(){const q=questions[level];$("modal").classList.remove("hidden");$("modal").innerHTML=`<div class="modal"><div class="emoji">🏅🎉</div><h2>LEVEL ${level+1} CLEARED!</h2><p>${["COP Island","Pressure Palace","Gait Lab"][level]} is complete! Answer the bonus question for 500 extra team points.</p><h3>${q.q}</h3><div class="answers">${q.a.map((a,i)=>`<button data-i="${i}">${String.fromCharCode(65+i)}. ${a}</button>`).join("")}</div><p id="quizFeedback"></p><button class="action hidden" id="continueBtn">NEXT LEVEL ➜</button></div>`;document.querySelectorAll(".answers button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".answers button").forEach(x=>x.disabled=true);const ok=+b.dataset.i===q.c;if(ok){teamPoints[team]+=500;$("quizFeedback").textContent="Correct! +500 bonus points ⭐ "+q.why;}else{$("quizFeedback").textContent="Not quite! "+q.why;}const btn=$("continueBtn");btn.classList.remove("hidden");btn.textContent=level===2?"SEE WINNER 🏆":"UNLOCK NEXT LEVEL ➜";btn.onclick=()=>{ $("modal").classList.add("hidden");if(level===2){finish();return;}level++;moves=18;collected=0;score=0;combo=1;levelDone=false;makeBoard();render();$("message").textContent="New level unlocked! Match candies to reach the new goal.";};});}
+function finish(){const winner=teamPoints[0]===teamPoints[1]?"It's a tie!":teamPoints[0]>teamPoints[1]?"🍒 Team Cherry wins!":"🍋 Team Lemon wins!";$("modal").classList.remove("hidden");$("modal").innerHTML=`<div class="modal"><div class="emoji">🏆🍭</div><h2>YOU BEAT ALL 3 LEVELS!</h2><p>${winner}</p><h3>Final scores</h3><p>🍒 Team Cherry: ${teamPoints[0]} points<br>🍋 Team Lemon: ${teamPoints[1]} points</p><button class="action" onclick="location.reload()">PLAY AGAIN</button></div>`;}
+function hint(){if(busy||levelDone)return;for(let r=0;r<N;r++)for(let c=0;c<N;c++){for(const [dr,dc] of [[0,1],[1,0]]){let rr=r+dr,cc=c+dc;if(rr<N&&cc<N){swap(r,c,rr,cc);let ok=hasMatch();swap(r,c,rr,cc);if(ok){selected={r,c};render();$("message").textContent="💡 Try swapping the glowing candy with the one beside it!";return;}}}}$("message").textContent="No match found. Start a fresh board!";}
+function reset(){level=0;moves=18;score=0;collected=0;team=0;teamPoints=[0,0];combo=1;levelDone=false;busy=false;selected=null;makeBoard();render();$("message").textContent="Tap a candy, then a neighbor. Match 3 or more!";}
+$("playBtn").onclick=()=>{$("modal").classList.add("hidden");reset();};$("hintBtn").onclick=hint;$("newBtn").onclick=()=>{if(!busy&&!levelDone){makeBoard();selected=null;$("message").textContent="Fresh board! Make a match.";render();}};$("resetBtn").onclick=()=>{ $("modal").classList.remove("hidden");$("modal").innerHTML='<div class="modal"><div class="emoji">🍭</div><h2>Start a new game?</h2><p>All scores and levels will reset.</p><button class="action" id="confirmReset">YES, RESTART</button></div>';$("confirmReset").onclick=()=>{$("modal").classList.add("hidden");reset();};};
+makeBoard();render();
+</script></body></html>
